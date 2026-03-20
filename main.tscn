@@ -32,13 +32,20 @@ points = PackedVector2Array(-152, -128, -136, -112)
 width = 3.0
 default_color = Color(0.7581918, 0.7581918, 0.7581917, 1)
 
-[node name="Hook" parent="." unique_id=299768786 node_paths=PackedStringArray("HookString", "Player") instance=ExtResource("4_lquwl")]
+[node name="Hook" parent="." unique_id=299768786 node_paths=PackedStringArray("HookString", "Aim", "Player", "Tilemap") instance=ExtResource("4_lquwl")]
+collision_layer = 2
+collision_mask = 2
 script = ExtResource("5_7mycd")
 HookString = NodePath("../HookString")
+Aim = NodePath("../Aim")
 Player = NodePath("../Player")
+Tilemap = NodePath("../Map")
+speed = 1600
 
 [node name="Player" parent="." unique_id=242260787 instance=ExtResource("2_h2yge")]
 position = Vector2(376, 599.99994)
+SPEED = 400.0
+JUMP_VELOCITY = -400.0
 
 [node name="Camera" type="Camera2D" parent="." unique_id=268143988 node_paths=PackedStringArray("player")]
 position = Vector2(600, 344)
@@ -53,5 +60,8 @@ player = NodePath("../Player")
 position = Vector2(536, 320)
 script = ExtResource("8_kek77")
 
+[connection signal="activate_able_hook" from="Hook" to="Aim" method="_on_hook_activate_able_hook"]
+[connection signal="activate_able_unhook" from="Hook" to="Aim" method="_on_hook_activate_able_unhook"]
+[connection signal="body_entered" from="Hook" to="Hook" method="_on_body_entered"]
 [connection signal="player_aim" from="Aim" to="Hook" method="_on_aim_player_aim"]
 [connection signal="player_aim_stop" from="Aim" to="Hook" method="_on_aim_player_aim_stop"]
