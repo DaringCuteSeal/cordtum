@@ -40,7 +40,6 @@ HookString = NodePath("../HookString")
 Aim = NodePath("../Aim")
 Player = NodePath("../Player")
 Tilemap = NodePath("../Map")
-speed = 1600
 
 [node name="Player" parent="." unique_id=242260787 instance=ExtResource("2_h2yge")]
 position = Vector2(376, 599.99994)
@@ -63,5 +62,7 @@ script = ExtResource("8_kek77")
 [connection signal="activate_able_hook" from="Hook" to="Aim" method="_on_hook_activate_able_hook"]
 [connection signal="activate_able_unhook" from="Hook" to="Aim" method="_on_hook_activate_able_unhook"]
 [connection signal="body_entered" from="Hook" to="Hook" method="_on_body_entered"]
+[connection signal="start_swing" from="Hook" to="Player" method="_on_hook_start_swing"]
+[connection signal="stop_swing" from="Hook" to="Player" method="_on_hook_stop_swing"]
 [connection signal="player_aim" from="Aim" to="Hook" method="_on_aim_player_aim"]
 [connection signal="player_aim_stop" from="Aim" to="Hook" method="_on_aim_player_aim_stop"]

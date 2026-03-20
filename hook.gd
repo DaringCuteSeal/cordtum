@@ -2,18 +2,27 @@ extends Area2D
 
 @export var HookString: Node
 @export var Aim: Node
-@export var Player: Node
+@export var Player: CharacterBody2D
 @export var Tilemap: Node
-@export var speed: int = 400
+@export var speed: int = 1600
+@export var max_angle: float = PI * 4 / 3
+@export var swing_speed: float = 20
+@export var player_movements_swing_speed: float = 50
+@export var swing_restitution_coefficient: float = 0.75
 
-signal activate_able_hook  #able to hool
+signal activate_able_hook  #able to hook
 signal activate_able_unhook  #able to un-hook
+signal start_swing
+signal stop_swing
 
 enum State { HIDDEN, HOOKED, HOOKING, UNHOOKING }
 var state: State
 var direction: Vector2
-var string_length: int
 var aim_target_pos: Vector2
+
+# for physics
+var string_length: float
+var swing_vx: float  # velocity when swinging
 
 
 func update_hook_string_state():
@@ -47,6 +56,11 @@ func disable_hook():
 	HookString.hide()
 
 
+# to be executed when swinging
+func _physics_process(delta: float) -> void:
+	pass
+
+
 func process_hooking(delta: float):
 	position += direction * speed * delta
 	string_length = (aim_target_pos - Player.position).length()
@@ -56,6 +70,8 @@ func process_unhooking(delta: float):
 	# the player might move so we have to recalculate the direction
 	var curr_direction = (position - Player.position).normalized()
 	position -= curr_direction * speed * delta
+
+	# when the string gets short enough, disable the hooking
 	var curr_string_length = (position - Player.position).length()
 	if curr_string_length < 30 && string_length > 0:
 		activate_able_hook.emit()
@@ -79,9 +95,12 @@ func _process(delta: float) -> void:
 
 func _on_aim_player_aim_stop() -> void:
 	state = State.UNHOOKING
+	stop_swing.emit()
 
 
+# When we hit something
 func _on_body_entered(body: Node2D) -> void:
 	if body == Tilemap and state == State.HOOKING:  # we dont care about physics when the hook is being unwinded
 		state = State.HOOKED
 		activate_able_unhook.emit()
+		start_swing.emit()
