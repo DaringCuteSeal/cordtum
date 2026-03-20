@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://cweco87nkfdqx"]
+
+[ext_resource type="PackedScene" uid="uid://y07imu54d0of" path="res://map.tscn" id="1_0xm2m"]
+[ext_resource type="Script" uid="uid://b4t6u2hy7dnoc" path="res://main.gd" id="1_7mycd"]
+[ext_resource type="PackedScene" uid="uid://dlok77ptboe0f" path="res://player.tscn" id="2_h2yge"]
+[ext_resource type="Script" uid="uid://djxqkgfj2u52c" path="res://camera.gd" id="3_h2yge"]
+[ext_resource type="PackedScene" uid="uid://cfsm7i1mpv84l" path="res://hook.tscn" id="4_lquwl"]
+[ext_resource type="Script" uid="uid://rdx6v184govu" path="res://hook.gd" id="5_7mycd"]
+[ext_resource type="PackedScene" uid="uid://yah1fmgn17eq" path="res://aim.tscn" id="7_5vw27"]
+[ext_resource type="Script" uid="uid://b63abdlmyprnq" path="res://aim.gd" id="8_kek77"]
+
+[node name="Main" type="Node2D" unique_id=1263789363]
+script = ExtResource("1_7mycd")
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=1357513017]
+layer = -1
+
+[node name="ColorRect" type="ColorRect" parent="Background" unique_id=1003740345]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09239707, 0.09239706, 0.09239706, 1)
+
+[node name="Map" parent="." unique_id=2008284068 instance=ExtResource("1_0xm2m")]
+scale = Vector2(7, 7)
+
+[node name="HookString" type="Line2D" parent="." unique_id=1534307602]
+texture_filter = 1
+points = PackedVector2Array(-152, -128, -136, -112)
+width = 3.0
+default_color = Color(0.7581918, 0.7581918, 0.7581917, 1)
+
+[node name="Hook" parent="." unique_id=299768786 node_paths=PackedStringArray("HookString", "Player") instance=ExtResource("4_lquwl")]
+script = ExtResource("5_7mycd")
+HookString = NodePath("../HookString")
+Player = NodePath("../Player")
+
+[node name="Player" parent="." unique_id=242260787 instance=ExtResource("2_h2yge")]
+position = Vector2(376, 599.99994)
+
+[node name="Camera" type="Camera2D" parent="." unique_id=268143988 node_paths=PackedStringArray("player")]
+position = Vector2(600, 344)
+position_smoothing_enabled = true
+position_smoothing_speed = 10.0
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+script = ExtResource("3_h2yge")
+player = NodePath("../Player")
+
+[node name="Aim" parent="." unique_id=1137077263 instance=ExtResource("7_5vw27")]
+position = Vector2(536, 320)
+script = ExtResource("8_kek77")
+
+[connection signal="player_aim" from="Aim" to="Hook" method="_on_aim_player_aim"]
+[connection signal="player_aim_stop" from="Aim" to="Hook" method="_on_aim_player_aim_stop"]

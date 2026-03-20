@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cfsm7i1mpv84l"]
+
+[ext_resource type="Texture2D" uid="uid://c3ib0pix24mik" path="res://assets/textures/hook.png" id="1_1mm2r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1mm2r"]
+size = Vector2(40.399998, 35.2)
+
+[node name="Hook" type="Area2D" unique_id=299768786]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1642610190]
+texture_filter = 1
+position = Vector2(0, -15.999999)
+scale = Vector2(5, 5)
+texture = ExtResource("1_1mm2r")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1229990709]
+position = Vector2(0, -15.999998)
+scale = Vector2(0.9999998, 0.9999998)
+shape = SubResource("RectangleShape2D_1mm2r")

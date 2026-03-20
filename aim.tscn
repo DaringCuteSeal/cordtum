@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://yah1fmgn17eq"]
+
+[ext_resource type="Texture2D" uid="uid://cagdem2ytcd7q" path="res://assets/textures/aim.png" id="1_cqfal"]
+[ext_resource type="Texture2D" uid="uid://c88lnbv0qi2jl" path="res://assets/textures/cursor.png" id="2_ouw7m"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_m7cv4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cqfal")
+}],
+"loop": true,
+"name": &"aim",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ouw7m")
+}],
+"loop": true,
+"name": &"cursor",
+"speed": 5.0
+}]
+
+[node name="Aim" type="AnimatedSprite2D" unique_id=710322293]
+texture_filter = 1
+scale = Vector2(5, 5)
+sprite_frames = SubResource("SpriteFrames_m7cv4")
+animation = &"aim"
