@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dyw5s8wvxoqk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uykot"]
+size = Vector2(62, 78)
+
+[node name="PlayerPhysicsProxy" type="RigidBody2D" unique_id=996615395]
+mass = 9.15
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1424186919]
+shape = SubResource("RectangleShape2D_uykot")

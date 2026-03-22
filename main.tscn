@@ -6,8 +6,14 @@
 [ext_resource type="Script" uid="uid://djxqkgfj2u52c" path="res://camera.gd" id="3_h2yge"]
 [ext_resource type="PackedScene" uid="uid://cfsm7i1mpv84l" path="res://hook.tscn" id="4_lquwl"]
 [ext_resource type="Script" uid="uid://rdx6v184govu" path="res://hook.gd" id="5_7mycd"]
+[ext_resource type="PackedScene" uid="uid://f5lyrm3mqq1h" path="res://player_spring_joint.tscn" id="5_kek77"]
 [ext_resource type="PackedScene" uid="uid://yah1fmgn17eq" path="res://aim.tscn" id="7_5vw27"]
 [ext_resource type="Script" uid="uid://b63abdlmyprnq" path="res://aim.gd" id="8_kek77"]
+[ext_resource type="PackedScene" uid="uid://dyw5s8wvxoqk" path="res://player_physics_proxy.tscn" id="10_4c57u"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4c57u"]
+radius = 32.0
+height = 66.0
 
 [node name="Main" type="Node2D" unique_id=1263789363]
 script = ExtResource("1_7mycd")
@@ -28,23 +34,9 @@ scale = Vector2(7, 7)
 
 [node name="HookString" type="Line2D" parent="." unique_id=1534307602]
 texture_filter = 1
-points = PackedVector2Array(-152, -128, -136, -112)
+points = PackedVector2Array(-287, 274, -136, -112)
 width = 3.0
 default_color = Color(0.7581918, 0.7581918, 0.7581917, 1)
-
-[node name="Hook" parent="." unique_id=299768786 node_paths=PackedStringArray("HookString", "Aim", "Player", "Tilemap") instance=ExtResource("4_lquwl")]
-collision_layer = 2
-collision_mask = 2
-script = ExtResource("5_7mycd")
-HookString = NodePath("../HookString")
-Aim = NodePath("../Aim")
-Player = NodePath("../Player")
-Tilemap = NodePath("../Map")
-
-[node name="Player" parent="." unique_id=242260787 instance=ExtResource("2_h2yge")]
-position = Vector2(376, 599.99994)
-SPEED = 400.0
-JUMP_VELOCITY = -400.0
 
 [node name="Camera" type="Camera2D" parent="." unique_id=268143988 node_paths=PackedStringArray("player")]
 position = Vector2(600, 344)
@@ -59,10 +51,38 @@ player = NodePath("../Player")
 position = Vector2(536, 320)
 script = ExtResource("8_kek77")
 
+[node name="Player" parent="." unique_id=242260787 instance=ExtResource("2_h2yge")]
+position = Vector2(376, 599.99994)
+collision_layer = 4
+collision_mask = 4
+SPEED = 400.0
+JUMP_VELOCITY = -600.0
+
+[node name="Hook" parent="." unique_id=299768786 node_paths=PackedStringArray("HookString", "HookBody", "Aim", "Player", "Tilemap") instance=ExtResource("4_lquwl")]
+collision_layer = 2
+collision_mask = 2
+script = ExtResource("5_7mycd")
+HookString = NodePath("../HookString")
+HookBody = NodePath("../HookStatic")
+Aim = NodePath("../Aim")
+Spring = ExtResource("5_kek77")
+PlayerPhysicsProxy = ExtResource("10_4c57u")
+Player = NodePath("../Player")
+Tilemap = NodePath("../Map")
+speed = 2500
+swing_speed = 1000.0
+
+[node name="HookStatic" type="StaticBody2D" parent="." unique_id=1612873781]
+collision_layer = 128
+collision_mask = 128
+
+[node name="CollisionShape" type="CollisionShape2D" parent="HookStatic" unique_id=653051405]
+shape = SubResource("CapsuleShape2D_4c57u")
+
+[connection signal="player_aim" from="Aim" to="Hook" method="_on_aim_player_aim"]
+[connection signal="player_aim_stop" from="Aim" to="Hook" method="_on_aim_player_aim_stop"]
 [connection signal="activate_able_hook" from="Hook" to="Aim" method="_on_hook_activate_able_hook"]
 [connection signal="activate_able_unhook" from="Hook" to="Aim" method="_on_hook_activate_able_unhook"]
 [connection signal="body_entered" from="Hook" to="Hook" method="_on_body_entered"]
 [connection signal="start_swing" from="Hook" to="Player" method="_on_hook_start_swing"]
 [connection signal="stop_swing" from="Hook" to="Player" method="_on_hook_stop_swing"]
-[connection signal="player_aim" from="Aim" to="Hook" method="_on_aim_player_aim"]
-[connection signal="player_aim_stop" from="Aim" to="Hook" method="_on_aim_player_aim_stop"]

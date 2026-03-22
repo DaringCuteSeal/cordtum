@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://f5lyrm3mqq1h"]
+
+[node name="PinJoint2D" type="PinJoint2D" unique_id=454932730]
+visible = false
+bias = 0.587
+disable_collision = false
+softness = 0.43

@@ -7,7 +7,6 @@ enum State { NORMAL, SWING }
 var curr_state: State
 
 
-# velocity etc are set in hook.gd
 func process_swing(delta: float) -> void:
 	pass
 
@@ -19,11 +18,13 @@ func process_normal(delta: float) -> void:
 	if Input.is_action_pressed("player_jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
-	var direction := Input.get_axis("player_left", "player_right")
-	if direction != 0:
-		velocity.x = direction * SPEED
+	# var direction := Input.get_axis("player_left", "player_right")
+	# if direction != 0:
+	# 	velocity.x = direction * SPEED
+	if not is_on_floor():
+		velocity.x = move_toward(velocity.x, 0, 0.2)
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.x = 0
 
 	move_and_collide(Vector2(0, 1))  #bru what does this do?
 	move_and_slide()
@@ -42,11 +43,20 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if velocity.x != 0:
-		$Sprite.play("walk")
-		$Sprite.flip_h = velocity.x < 0
-	else:
-		$Sprite.play("default")
+	match curr_state:
+		State.NORMAL:
+			if velocity.x != 0:
+				$Sprite.play("walk")
+				$Sprite.flip_h = velocity.x < 0
+			else:
+				$Sprite.play("default")
+		State.SWING:
+			if Input.is_action_just_pressed("player_left"):
+				$Sprite.flip_h = true
+			elif Input.is_action_just_pressed("player_right"):
+				$Sprite.flip_h = false
+
+			$Sprite.play("swing")
 
 
 func _on_hook_start_swing() -> void:
