@@ -42,11 +42,19 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if velocity.x != 0:
-		$Sprite.play("walk")
-		$Sprite.flip_h = velocity.x < 0
-	else:
-		$Sprite.play("default")
+	match curr_state:
+		State.NORMAL:
+			if velocity.x != 0:
+				$Sprite.play("walk")
+				$Sprite.flip_h = velocity.x < 0
+			else:
+				$Sprite.play("default")
+		State.SWING:
+			$Sprite.play("swing")
+			if velocity.x < 0:
+				$Sprite.flip_h = true
+			elif velocity.x > 0:
+				$Sprite.flip_h = false
 
 
 func _on_hook_start_swing() -> void:

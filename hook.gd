@@ -30,26 +30,46 @@ func update_hook_string_state(delta: float):
 	HookString.set_point_position(1, position)
 	var x_dist = abs(Player.position.x - position.x)
 
-	if (
-		Input.is_action_pressed("player_left")
-		and Player.position.x > position.x - string_length + 10
-	):
-		Player.velocity = (position - Player.position).normalized().rotated(-PI / 2) * swing_speed
-	elif (
-		Input.is_action_pressed("player_right")
-		and Player.position.x < position.x + string_length - 10
-	):
-		Player.velocity = (position - Player.position).normalized().rotated(PI / 2) * swing_speed
+	if Player.is_on_ceiling():
+		if Input.is_action_pressed("player_left") and Player.position.x > position.x:
+			Player.velocity = (
+				(position - Player.position).normalized().rotated(-PI / 2) * swing_speed
+			)
+		elif Input.is_action_pressed("player_right") and Player.position.x < position.x:
+			Player.velocity = (
+				(position - Player.position).normalized().rotated(PI / 2) * swing_speed
+			)
 	else:
-		Player.velocity = Vector2.ZERO
+		if (
+			Input.is_action_pressed("player_left")
+			and Player.position.x > position.x - string_length + 10
+		):
+			Player.velocity = (
+				(position - Player.position).normalized().rotated(-PI / 2) * swing_speed
+			)
+		elif (
+			Input.is_action_pressed("player_right")
+			and Player.position.x < position.x + string_length - 10
+		):
+			Player.velocity = (
+				(position - Player.position).normalized().rotated(PI / 2) * swing_speed
+			)
+		else:
+			Player.velocity = Vector2.ZERO
 
 	if (
 		Player.position.y >= position.y
-		and Player.position.y >= position.y + sqrt(string_length * string_length - x_dist * x_dist)
+		and (
+			Player.position.y >= position.y + sqrt(string_length * string_length - x_dist * x_dist)
+		)
 	):
-		Player.position.y = position.y + sqrt(string_length * string_length - x_dist * x_dist)
+		var target_y = position.y + sqrt(string_length * string_length - x_dist * x_dist)
+		Player.position.y = lerp(Player.position.y, target_y, 0.4)
+		# Player.position.y = round(
+		# 	position.y + sqrt(string_length * string_length - x_dist * x_dist)
+		# )
 	else:
-		Player.velocity.y += get_gravity() * delta
+		Player.velocity += Player.get_gravity() * delta
 
 	Player.move_and_slide()
 
@@ -108,6 +128,20 @@ func _process(delta: float) -> void:
 	match state:
 		State.HOOKED:
 			update_hook_string_state(delta)
+			if (
+				Input.is_action_pressed("player_hook_shorten")
+				and not Player.position.y - 50 <= position.y
+				and not Player.is_on_ceiling()
+			):
+				print("short")
+				string_length = move_toward(string_length, 0, 2)
+			elif Input.is_action_pressed("player_hook_elongate") and not Player.is_on_floor():
+				print("elong")
+				var x_dist = abs(Player.position.x - position.x)
+				Player.position.y = (
+					position.y + sqrt(string_length * string_length - x_dist * x_dist)
+				)
+				string_length += 2
 		State.HOOKING:
 			process_hooking(delta)
 			update_hook_string_state(delta)
