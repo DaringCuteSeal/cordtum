@@ -40,7 +40,7 @@ HookString = NodePath("../HookString")
 Aim = NodePath("../Aim")
 Player = NodePath("../Player")
 Tilemap = NodePath("../Map")
-swing_speed = 400.0
+swing_speed = 10.0
 
 [node name="Player" parent="." unique_id=242260787 instance=ExtResource("2_h2yge")]
 position = Vector2(376, 599.99994)

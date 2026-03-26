@@ -42,6 +42,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	print("curr state: ", curr_state)
 	match curr_state:
 		State.NORMAL:
 			if velocity.x != 0:
@@ -51,9 +52,9 @@ func _process(delta: float) -> void:
 				$Sprite.play("default")
 		State.SWING:
 			$Sprite.play("swing")
-			if velocity.x < 0:
+			if Input.is_action_just_pressed("player_left"):
 				$Sprite.flip_h = true
-			elif velocity.x > 0:
+			elif Input.is_action_just_pressed("player_right"):
 				$Sprite.flip_h = false
 
 
