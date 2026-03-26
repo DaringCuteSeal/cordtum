@@ -25,9 +25,33 @@ var string_length: float
 var swing_vx: float  # velocity when swinging
 
 
-func update_hook_string_state():
+func update_hook_string_state(delta: float):
 	HookString.set_point_position(0, Player.position)
 	HookString.set_point_position(1, position)
+	var x_dist = abs(Player.position.x - position.x)
+
+	if (
+		Input.is_action_pressed("player_left")
+		and Player.position.x > position.x - string_length + 10
+	):
+		Player.velocity = (position - Player.position).normalized().rotated(-PI / 2) * swing_speed
+	elif (
+		Input.is_action_pressed("player_right")
+		and Player.position.x < position.x + string_length - 10
+	):
+		Player.velocity = (position - Player.position).normalized().rotated(PI / 2) * swing_speed
+	else:
+		Player.velocity = Vector2.ZERO
+
+	if (
+		Player.position.y >= position.y
+		and Player.position.y >= position.y + sqrt(string_length * string_length - x_dist * x_dist)
+	):
+		Player.position.y = position.y + sqrt(string_length * string_length - x_dist * x_dist)
+	else:
+		Player.velocity.y += get_gravity() * delta
+
+	Player.move_and_slide()
 
 
 func _on_aim_player_aim(pos: Vector2) -> void:
@@ -35,9 +59,10 @@ func _on_aim_player_aim(pos: Vector2) -> void:
 	state = State.HOOKING
 	direction = (aim_target_pos - Player.position).normalized()
 	position = Player.position
+	Player.velocity.y = 0
 
 	# update first before showing otherwise the previous position will be shown before _process is called
-	update_hook_string_state()
+	update_hook_string_state(0)
 
 	show()
 	HookString.show()
@@ -63,7 +88,7 @@ func _physics_process(delta: float) -> void:
 
 func process_hooking(delta: float):
 	position += direction * speed * delta
-	string_length = (aim_target_pos - Player.position).length()
+	string_length = (position - Player.position).length()
 
 
 func process_unhooking(delta: float):
@@ -82,13 +107,13 @@ func process_unhooking(delta: float):
 func _process(delta: float) -> void:
 	match state:
 		State.HOOKED:
-			update_hook_string_state()
+			update_hook_string_state(delta)
 		State.HOOKING:
 			process_hooking(delta)
-			update_hook_string_state()
+			update_hook_string_state(delta)
 		State.UNHOOKING:
 			process_unhooking(delta)
-			update_hook_string_state()
+			update_hook_string_state(delta)
 		_:
 			pass
 
